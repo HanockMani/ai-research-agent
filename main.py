@@ -1,4 +1,11 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
+
+class ResearchRequest(BaseModel):
+    topic: str
+    level: str = "beginner"
+    max_results: int = 5
+    include_sources: bool = True
 
 app = FastAPI()
 
@@ -25,6 +32,17 @@ def research(topic: str):
     return {
         "topic": topic,
         "message": f"Research has started on {topic}"
+    }
+
+@app.post('/research')
+def create_research(data: ResearchRequest):
+    return {
+        "message": "Research request received",
+        "topic": data.topic,
+        "level": data.level,
+        "max_results": data.max_results,
+        "include_sources": data.include_sources,
+        "status": "pending"
     }
 
 @app.get('/search')
